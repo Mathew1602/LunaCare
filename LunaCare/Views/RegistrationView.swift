@@ -51,7 +51,7 @@ struct RegistrationView: View {
                     .pickerStyle(.segmented)
 
                     if isCaregiver {
-                        Text("You'll enter the invite code she shared with you after signing up.")
+                        Text("Sign up with the email address she invited and you'll be linked to her automatically.")
                             .font(.footnote)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
