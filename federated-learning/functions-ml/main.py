@@ -44,6 +44,24 @@ def redeem_caregiver_invite(req: https_fn.CallableRequest) -> dict:
     return redeem(firestore.client(), req.auth.uid, email)
 
 
+@https_fn.on_call(region="us-central1", memory=options.MemoryOption.MB_256)
+def list_doctors(req: https_fn.CallableRequest) -> dict:
+    from doctor_directory import list_doctors as directory
+
+    if req.auth is None:
+        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAUTHENTICATED, "Sign in to see doctors.")
+    return directory(firestore.client())
+
+
+@https_fn.on_call(region="us-central1", memory=options.MemoryOption.MB_256)
+def authorize_doctor(req: https_fn.CallableRequest) -> dict:
+    from doctor_directory import authorize_doctor as authorize
+
+    if req.auth is None:
+        raise https_fn.HttpsError(https_fn.FunctionsErrorCode.UNAUTHENTICATED, "Sign in to share your data.")
+    return authorize(firestore.client(), req.auth.uid, (req.data or {}).get("doctorId"))
+
+
 # Gmail address + app password, set with `firebase functions:secrets:set SMTP_USER` / `SMTP_PASSWORD`.
 @firestore_fn.on_document_created(document="invites/{code}", region="us-central1",
                                   memory=options.MemoryOption.MB_256,

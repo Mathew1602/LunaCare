@@ -23,6 +23,17 @@ struct Doctor: Identifiable, Hashable {
     var displayName: String { "Dr. \(firstName) \(lastName)" }
 }
 
+/// A verified doctor's public info, shown when a mother picks a doctor to share her data with.
+struct DoctorListing: Identifiable, Hashable {
+    let id: String
+    let firstName: String
+    let lastName: String
+    let specialty: String
+    let organization: String
+
+    var displayName: String { "Dr. \(firstName) \(lastName)" }
+}
+
 struct DoctorNote: Identifiable, Hashable {
     let id: String
     let doctorId: String

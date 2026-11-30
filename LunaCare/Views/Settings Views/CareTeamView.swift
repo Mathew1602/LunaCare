@@ -16,6 +16,7 @@ struct CareTeamView: View {
     @StateObject private var vm = CareTeamViewModel()
     @State private var tab: CareTeamTab = .approved
     @State private var doctorToDecline: Doctor? = nil
+    @State private var isAddingDoctor = false
 
     var body: some View {
         ScrollView {
@@ -45,6 +46,9 @@ struct CareTeamView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await vm.load(uid: auth.uid) }
         .refreshable { await vm.load(uid: auth.uid) }
+        .sheet(isPresented: $isAddingDoctor) {
+            AddDoctorView(vm: vm, uid: auth.uid)
+        }
         .confirmationDialog(
             "Decline \(doctorToDecline?.displayName ?? "this doctor")?",
             isPresented: Binding(get: { doctorToDecline != nil }, set: { if !$0 { doctorToDecline = nil } }),
@@ -136,10 +140,20 @@ struct CareTeamView: View {
             if vm.doctors.isEmpty {
                 messageCard(icon: "person.crop.circle.badge.questionmark",
                             title: "No approved doctors yet",
-                            detail: "Doctors you approve will appear here.")
+                            detail: "Add a LunaCare doctor below to share your data with them.")
             } else {
                 ForEach(vm.doctors) { DoctorCard(doctor: $0, isPending: false) { EmptyView() } }
             }
+
+            Button {
+                isAddingDoctor = true
+            } label: {
+                Label("Add Doctor", systemImage: "plus")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Color(.systemIndigo))
+            .controlSize(.large)
         }
     }
 
