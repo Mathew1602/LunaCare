@@ -244,6 +244,35 @@ struct HomeContentView: View {
                         } label: {
                             TrackerRow(icon: "calendar.badge.clock", title: "Symptom Calendar")
                         }
+
+                        // Sharing needs a cloud account, so guests don't see these.
+                        if !auth.noAccount {
+                            Text("Care Team")
+                                .font(.headline)
+                                .padding(.top, 8)
+
+                            NavigationLink {
+                                CareTeamView()
+                            } label: {
+                                TrackerRow(icon: "stethoscope", title: "My Care Team")
+                            }
+
+                            NavigationLink {
+                                CaregiversView()
+                            } label: {
+                                TrackerRow(icon: "person.2", title: "Family & Caregivers")
+                            }
+                        }
+
+                        Text("Resources")
+                            .font(.headline)
+                            .padding(.top, 8)
+
+                        NavigationLink {
+                            NewbornTipsView()
+                        } label: {
+                            TrackerRow(icon: "figure.and.child.holdinghands", title: "Newborn Tips")
+                        }
                     }
                     .buttonStyle(.plain)
                     .padding(.bottom, 40)

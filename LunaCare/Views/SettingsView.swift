@@ -22,8 +22,6 @@ struct SettingsView: View {
                 Section(header: Text("Profile")) {
                     if !isGuest {
                         NavigationLink("Account") { AccountPage() }
-                        NavigationLink("My Care Team") { CareTeamView() }
-                        NavigationLink("Family & Caregivers") { CaregiversView() }
                     } else {
                         HStack {
                             Image(systemName: "person.crop.circle")
@@ -75,18 +73,6 @@ struct SettingsView: View {
                             Text(theme.rawValue)
                         }
                     }
-                }
-
-                Section {
-                    NavigationLink {
-                        NewbornTipsView()
-                    } label: {
-                        Label("Newborn Tips", systemImage: "figure.and.child.holdinghands")
-                    }
-                } header: {
-                    Text("Resources")
-                } footer: {
-                    Text("General baby care info: sleep, feeding, diapering, milestones.")
                 }
 
                 Section {
