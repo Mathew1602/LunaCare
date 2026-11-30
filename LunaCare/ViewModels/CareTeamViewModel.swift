@@ -20,6 +20,9 @@ final class CareTeamViewModel: ObservableObject {
     @Published var inProgressDoctorIds: Set<String> = []
     @Published var directory: [DoctorListing] = []
     @Published var isLoadingDirectory = false
+    /// Separate from actionError: the Add Doctor sheet shows its own alert, and two alerts
+    /// bound to the same state crash when both try to present.
+    @Published var directoryError: String? = nil
 
     private let repo = DoctorRepository()
 
@@ -72,7 +75,7 @@ final class CareTeamViewModel: ObservableObject {
         do {
             directory = try await repo.fetchDirectory()
         } catch {
-            actionError = error.localizedDescription
+            directoryError = error.localizedDescription
         }
     }
 
@@ -86,7 +89,7 @@ final class CareTeamViewModel: ObservableObject {
             doctors = try await repo.fetchDoctors(uid: uid)
             return true
         } catch {
-            actionError = error.localizedDescription
+            directoryError = error.localizedDescription
             return false
         }
     }
