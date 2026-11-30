@@ -109,8 +109,13 @@ struct InsightsOverviewView: View {
             VStack(spacing: 22) {
                 header
 
-                if !vm.isLoading {
-                    alertsToolbarLink
+                if !vm.isLoading, let score = vm.ppdRiskScore {
+                    NavigationLink {
+                        PPDRiskDetailView(score: score)
+                    } label: {
+                        InsightRiskScoreCard(score: score, tier: PPDRiskTier(score: score))
+                    }
+                    .buttonStyle(.plain)
                 }
 
                 if !vm.isLoading, let error = vm.errorMessage {
@@ -140,16 +145,6 @@ struct InsightsOverviewView: View {
 
                     if vm.insights.isEmpty && !vm.hasAlerts && !vm.hasRiskScore {
                         emptyState
-                    }
-
-                    if let score = vm.ppdRiskScore {
-                        NavigationLink {
-                            HealthAlertsView()
-                                .environmentObject(vm)
-                        } label: {
-                            InsightRiskScoreCard(score: score, tier: PPDRiskTier(score: score))
-                        }
-                        .buttonStyle(.plain)
                     }
 
                     ForEach(InsightCategory.allCases, id: \.self) { category in
@@ -191,6 +186,11 @@ struct InsightsOverviewView: View {
         }
         .navigationTitle("Insights")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                alertsToolbarLink
+            }
+        }
     }
 
     private var header: some View {
@@ -236,33 +236,22 @@ struct InsightsOverviewView: View {
             HealthAlertsView()
                 .environmentObject(vm)
         } label: {
-            HStack(spacing: 7) {
-                Image(systemName: vm.hasAlerts ? "bell.badge.fill" : "bell")
-                Text("Alerts")
-                if vm.alertCount > 0 {
-                    Text("\(vm.alertCount)")
-                        .font(.caption2.weight(.bold).monospacedDigit())
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 3)
-                        .background(Color.red, in: Capsule())
+            Image(systemName: vm.hasAlerts && vm.alertCount == 0 ? "bell.badge" : "bell")
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(vm.hasAlerts && vm.alertCount == 0 ? Color.red : Color.primary, Color.primary)
+                .overlay(alignment: .topTrailing) {
+                    if vm.alertCount > 0 {
+                        Text("\(vm.alertCount)")
+                            .font(.caption2.weight(.bold).monospacedDigit())
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(Color.red, in: Capsule())
+                            .offset(x: 10, y: -8)
+                    }
                 }
-                Image(systemName: "chevron.right")
-                    .font(.caption2.weight(.bold))
-                    .foregroundColor(.secondary)
-            }
-            .font(.caption.weight(.semibold))
-            .foregroundColor(vm.hasAlerts ? .red : .primary)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 9)
-            .background(Color(.secondarySystemGroupedBackground), in: Capsule())
-            .overlay {
-                Capsule().stroke(Color(.separator).opacity(0.2), lineWidth: 1)
-            }
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .disabled(vm.isLoading)
         .accessibilityLabel(vm.alertCount > 0 ? "Alerts, \(vm.alertCount) active" : "Alerts")
     }
 
@@ -758,3 +747,27 @@ private struct InsightRiskScoreCard: View {
         )
     }
 }
+
+#if DEBUG
+@MainActor
+private func overviewPreview(_ vm: InsightsViewModel) -> some View {
+    NavigationStack {
+        InsightsOverviewView()
+    }
+    .environmentObject(vm)
+    .environmentObject(AuthViewModel())
+    .environmentObject(AppEnvironment.shared)
+}
+
+#Preview("Populated") {
+    overviewPreview(.preview())
+}
+
+#Preview("High risk") {
+    overviewPreview(.preview(ppdRiskScore: 0.82))
+}
+
+#Preview("Empty") {
+    overviewPreview(.preview(insights: [], ppdRiskScore: nil))
+}
+#endif

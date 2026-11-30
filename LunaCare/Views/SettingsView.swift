@@ -51,10 +51,8 @@ struct SettingsView: View {
                     if !isGuest {
                         NavigationLink("Data Privacy") { DataPrivacyView() }
                     }
-                    NavigationLink {
+                    NavigationLink("Appointment Health Summary"){
                         HealthSummaryView()
-                    } label: {
-                        Label("Appointment Health Summary", systemImage: "doc.text.magnifyingglass")
                     }
                     NavigationLink("Data Export") { DataExportView() }
 
