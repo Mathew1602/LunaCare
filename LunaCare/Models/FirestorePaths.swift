@@ -23,7 +23,7 @@ enum FSPath {
     static let doctors = "doctors"
     static func doctorNotes(_ uid: String) -> String { "users/\(uid)/doctor_notes" }
     static let caregivers = "caregivers"
-    /// Pending caregiver invites, doc ID = invite code. Redeemed by the `redeem_caregiver_invite` function.
+    /// Pending caregiver invites, doc ID = random ID (never shown). Redeemed by the `redeem_caregiver_invite` function.
     static let invites = "invites"
     /// Permissions the mother granted, one doc per caregiver uid.
     static func caregiverLinks(_ uid: String) -> String { "users/\(uid)/caregivers" }

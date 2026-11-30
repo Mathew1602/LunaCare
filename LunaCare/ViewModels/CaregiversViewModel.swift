@@ -70,7 +70,7 @@ final class CaregiversViewModel: ObservableObject {
         }
     }
 
-    /// Returns the new invite so the sheet can show its code, or nil if creation failed.
+    /// Returns the new invite so the sheet can show its confirmation, or nil if creation failed.
     func createInvite(email: String, relationship: String, permissions: CaregiverPermissions, uid: String) async -> CaregiverInvite? {
         guard CaregiverInvite.isValidEmail(email) else {
             errorMessage = "Enter a valid email address."
