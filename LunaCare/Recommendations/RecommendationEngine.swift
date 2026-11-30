@@ -54,6 +54,40 @@ enum RecommendationEngine {
         }
     }
 
+    static let recoveryGuideMinPercentChange = 15.0
+
+    private static let recoveryGuideMetrics: Set<InsightMetric> = [
+        .sleepHours, .sleepEfficiencyPct, .sleepTrouble, .wakeAfterSleepOnsetMin,
+        .mood,
+        .fatigue, .bleeding, .hairLoss, .appetiteIssue,
+        .steps, .exerciseMinutes,
+        .restingHR, .hrv, .respiratoryRate, .oxygenSaturation
+    ]
+
+    static func needsRecoveryGuide(_ insight: WeeklyInsight) -> Bool {
+        guard insight.direction == "higher" || insight.direction == "lower",
+              let metric = InsightMetric.allCases.first(where: {
+                  $0.label.caseInsensitiveCompare(insight.metric) == .orderedSame
+              }),
+              recoveryGuideMetrics.contains(metric) else { return false }
+
+        if let pct = insight.percentChange, abs(pct) < recoveryGuideMinPercentChange {
+            return false
+        }
+
+        if let higherIsBetter = metric.higherIsBetter {
+            return (insight.direction == "lower") == higherIsBetter
+        }
+        switch metric {
+        case .restingHR, .respiratoryRate:
+            return insight.direction == "higher"
+        case .oxygenSaturation:
+            return insight.direction == "lower"
+        default:
+            return false
+        }
+    }
+
     static func build(
         from insights: [WeeklyInsight],
         ppdRiskScore: Double? = nil
