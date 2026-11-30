@@ -8,10 +8,34 @@
 
 import Foundation
 import FirebaseFirestore
+import FirebaseFunctions
 
 final class DoctorRepository {
 
     private let db = Firestore.firestore()
+    private let functions = Functions.functions(region: "us-central1")
+
+    /// Verified doctors the mother can share with. Served by a function because clients
+    /// can't read the doctors collection (it lists other patients).
+    func fetchDirectory() async throws -> [DoctorListing] {
+        let result = try await functions.httpsCallable("list_doctors").call()
+        let rows = (result.data as? [String: Any])?["doctors"] as? [[String: Any]] ?? []
+        return rows.compactMap { row in
+            guard let id = row["id"] as? String else { return nil }
+            return DoctorListing(
+                id: id,
+                firstName: row["firstName"] as? String ?? "",
+                lastName: row["lastName"] as? String ?? "",
+                specialty: row["specialty"] as? String ?? "",
+                organization: row["organization"] as? String ?? ""
+            )
+        }
+    }
+
+    /// Gives the doctor access to the signed-in mother's data (same result as approving a request).
+    func authorize(doctorId: String) async throws {
+        _ = try await functions.httpsCallable("authorize_doctor").call(["doctorId": doctorId])
+    }
 
     func fetchDoctors(uid: String, includeUnauthorized: Bool = false) async throws -> [Doctor] {
         let doctors = try await fetchDoctors(uid: uid, field: "patientIds")

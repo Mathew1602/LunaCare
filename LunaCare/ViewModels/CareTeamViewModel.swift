@@ -18,6 +18,11 @@ final class CareTeamViewModel: ObservableObject {
     @Published var errorMessage: String? = nil
     @Published var actionError: String? = nil
     @Published var inProgressDoctorIds: Set<String> = []
+    @Published var directory: [DoctorListing] = []
+    @Published var isLoadingDirectory = false
+    /// Separate from actionError: the Add Doctor sheet shows its own alert, and two alerts
+    /// bound to the same state crash when both try to present.
+    @Published var directoryError: String? = nil
 
     private let repo = DoctorRepository()
 
@@ -55,6 +60,37 @@ final class CareTeamViewModel: ObservableObject {
             try await self.repo.approve(uid: uid, doctorId: doctor.id)
             self.pendingDoctors.removeAll { $0.id == doctor.id }
             self.doctors = try await self.repo.fetchDoctors(uid: uid)
+        }
+    }
+
+    /// Verified doctors she hasn't already shared with.
+    var availableDoctors: [DoctorListing] {
+        let linked = Set(doctors.map(\.id))
+        return directory.filter { !linked.contains($0.id) }
+    }
+
+    func loadDirectory() async {
+        isLoadingDirectory = true
+        defer { isLoadingDirectory = false }
+        do {
+            directory = try await repo.fetchDirectory()
+        } catch {
+            directoryError = error.localizedDescription
+        }
+    }
+
+    /// Returns true once the doctor has access.
+    func authorize(_ doctor: DoctorListing, uid: String) async -> Bool {
+        inProgressDoctorIds.insert(doctor.id)
+        defer { inProgressDoctorIds.remove(doctor.id) }
+        do {
+            try await repo.authorize(doctorId: doctor.id)
+            pendingDoctors.removeAll { $0.id == doctor.id }
+            doctors = try await repo.fetchDoctors(uid: uid)
+            return true
+        } catch {
+            directoryError = error.localizedDescription
+            return false
         }
     }
 
