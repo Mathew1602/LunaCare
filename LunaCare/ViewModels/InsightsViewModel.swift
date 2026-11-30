@@ -44,15 +44,17 @@ final class InsightsViewModel: ObservableObject {
 
     private var loadTask: Task<Void, Never>?
     private var loadedUID: String?
+    private var isPreview = false
 
     // MARK: - Load Insights
 
     func loadIfNeeded() async {
-        guard loadedUID != auth.uid else { return }
+        guard !isPreview, loadedUID != auth.uid else { return }
         await loadInsights(includeRiskAssessment: true)
     }
 
     func loadInsights(includeRiskAssessment: Bool = false) async {
+        guard !isPreview else { return }
         if let loadTask {
             await loadTask.value
             return
@@ -301,3 +303,59 @@ final class InsightsViewModel: ObservableObject {
         metricCoverage[metric]
     }
 }
+
+#if DEBUG
+extension InsightsViewModel {
+    static func preview(
+        insights: [WeeklyInsight] = InsightsPreviewData.insights,
+        ppdRiskScore: Double? = 0.42,
+        riskAssessmentMessage: String? = nil
+    ) -> InsightsViewModel {
+        let vm = InsightsViewModel(auth: AuthViewModel(), env: AppEnvironment.shared)
+        vm.isPreview = true
+        vm.insights = insights
+        vm.ppdRiskScore = ppdRiskScore
+        vm.riskAssessmentMessage = riskAssessmentMessage
+        vm.metricCoverage = Dictionary(
+            uniqueKeysWithValues: insights.map {
+                ($0.metric, InsightMetricCoverage(previousWeekDays: 7, lastWeekDays: 6))
+            }
+        )
+        return vm
+    }
+}
+
+enum InsightsPreviewData {
+    static func insight(_ metric: InsightMetric, prev: Double, last: Double) -> WeeklyInsight {
+        let delta = last - prev
+        let direction = delta > 0 ? "higher" : delta < 0 ? "lower" : "about the same"
+        return WeeklyInsight(
+            id: metric.label,
+            metric: metric.label,
+            text: "Your \(metric.label) was \(direction) than the previous 7-day period.",
+            last7Avg: last,
+            prev7Avg: prev,
+            delta: delta,
+            percentChange: prev == 0 ? nil : delta / prev * 100,
+            direction: direction,
+            createdAt: Date()
+        )
+    }
+
+    static let sleepAdverse = [
+        insight(.sleepHours, prev: 6.4, last: 5.1),
+        insight(.sleepTrouble, prev: 3, last: 6)
+    ]
+    static let moodAdverse = [insight(.mood, prev: 3.8, last: 2.6)]
+    static let activityAdverse = [insight(.steps, prev: 5200, last: 2900)]
+    static let activityMinor = [insight(.flightsClimbed, prev: 8, last: 6)]
+    static let activityImproving = [insight(.steps, prev: 2900, last: 5200)]
+    static let symptomsAdverse = [
+        insight(.fatigue, prev: 4, last: 7),
+        insight(.bleeding, prev: 2, last: 4)
+    ]
+    static let heartAdverse = [insight(.restingHR, prev: 64, last: 75)]
+
+    static let insights = sleepAdverse + moodAdverse + activityImproving + heartAdverse
+}
+#endif
