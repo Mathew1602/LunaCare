@@ -22,6 +22,12 @@ struct AddDoctorView: View {
         }
     }
 
+    private var emptyMessage: String {
+        if !search.isEmpty { return "No doctors match \"\(search)\"." }
+        if vm.directory.isEmpty { return "No doctors are available right now." }
+        return "You're already sharing with every available doctor."
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -29,7 +35,7 @@ struct AddDoctorView: View {
                     if vm.isLoadingDirectory && vm.directory.isEmpty {
                         ProgressView().frame(maxWidth: .infinity)
                     } else if results.isEmpty {
-                        Text(search.isEmpty ? "You're already sharing with every available doctor." : "No doctors match \"\(search)\".")
+                        Text(emptyMessage)
                             .foregroundColor(.secondary)
                     } else {
                         ForEach(results) { doctor in
@@ -65,10 +71,10 @@ struct AddDoctorView: View {
                 Text("They'll be able to view the health data you sync from LunaCare and leave notes for you.")
             }
             // The care team screen's alert can't show over this sheet, so errors are shown here.
-            .alert("Something went wrong", isPresented: Binding(get: { vm.actionError != nil }, set: { if !$0 { vm.actionError = nil } })) {
+            .alert("Something went wrong", isPresented: Binding(get: { vm.directoryError != nil }, set: { if !$0 { vm.directoryError = nil } })) {
                 Button("OK", role: .cancel) { }
             } message: {
-                Text(vm.actionError ?? "")
+                Text(vm.directoryError ?? "")
             }
         }
     }
