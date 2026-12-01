@@ -37,6 +37,18 @@ enum Mood: String, CaseIterable, Identifiable, Codable {
         }
     }
 
+    /// Evenly spaced 1–5 position (😠 1 … 🤩 5) for charts. `score` has uneven gaps,
+    /// which would make good days look like bigger jumps than bad ones.
+    var level: Int {
+        switch self {
+        case .angry:    return 1
+        case .sad:      return 2
+        case .okay:     return 3
+        case .happy:    return 4
+        case .ecstatic: return 5
+        }
+    }
+
     init(score: Int) {
         switch score {
         case 4:  self = .ecstatic
