@@ -22,6 +22,11 @@ final class SymptomCalendarViewModel: ObservableObject {
     @Published var showingDeleteConfirmation = false
     @Published var deletingEntryId: String? = nil
 
+    /// Every symptom log in the visible month, for the trend charts.
+    @Published var monthLogs: [SymptomLogSummary] = []
+    /// Symptom shown in the trend chart; nil means the most logged one.
+    @Published var trendSymptom: String? = nil
+
     private let cal = Calendar.current
     private let repo: SymptomCalendarRepository
     private let localStore = LocalSymptomCalendarStore.shared
@@ -81,6 +86,70 @@ final class SymptomCalendarViewModel: ObservableObject {
         return formatter.string(from: selected)
     }
 
+    // MARK: - Trends
+
+    /// Days each symptom was logged this month (most first), with its average severity.
+    var symptomFrequency: [SymptomFrequency] {
+        var days: [String: Set<Date>] = [:]
+        var values: [String: [Int]] = [:]
+        for log in monthLogs {
+            let day = cal.startOfDay(for: log.createdAt)
+            for row in log.rows where row.value > 0 {
+                days[row.name, default: []].insert(day)
+                values[row.name, default: []].append(row.value)
+            }
+        }
+        return days.map { name, set in
+            let v = values[name] ?? []
+            return SymptomFrequency(name: name, days: set.count,
+                                    averageSeverity: Double(v.reduce(0, +)) / Double(max(v.count, 1)))
+        }
+        .sorted { $0.days == $1.days ? $0.name < $1.name : $0.days > $1.days }
+    }
+
+    var selectedTrendSymptom: String? {
+        trendSymptom ?? symptomFrequency.first?.name
+    }
+
+    /// The chosen symptom's worst severity on each logged day.
+    var trendPoints: [SymptomTrendPoint] {
+        guard let name = selectedTrendSymptom else { return [] }
+        var worst: [Date: Int] = [:]
+        for log in monthLogs {
+            guard let value = log.rows.first(where: { $0.name == name })?.value, value > 0 else { continue }
+            let day = cal.startOfDay(for: log.createdAt)
+            worst[day] = max(worst[day] ?? 0, value)
+        }
+        return worst.map { SymptomTrendPoint(day: $0.key, severity: $0.value) }.sorted { $0.day < $1.day }
+    }
+
+    var trendSummary: String? {
+        guard let name = selectedTrendSymptom, trendPoints.count >= 2 else { return nil }
+        let average = Double(trendPoints.map(\.severity).reduce(0, +)) / Double(trendPoints.count)
+        let level = average < 4 ? "low" : average < 7 ? "medium" : "high"
+        return "\(name) has mostly been \(level) this month."
+    }
+
+    /// First to last day of the visible month, so the chart's x-axis always spans the whole month.
+    var monthRange: ClosedRange<Date> {
+        let days = cal.range(of: .day, in: .month, for: monthStart)!.count
+        return monthStart...cal.date(byAdding: .day, value: days - 1, to: monthStart)!
+    }
+
+    private func fetchMonthLogs(uid: String) async -> [SymptomLogSummary] {
+        let start = monthStart
+        guard let end = cal.date(byAdding: .month, value: 1, to: start) else { return [] }
+        if usesLocal(uid) {
+            return localStore.fetchRange(from: start, to: end)
+        }
+        do {
+            return try await repo.fetchRange(uid: uid, from: start, to: end, forDisplay: true)
+        } catch {
+            print("SymptomCalendarViewModel.fetchMonthLogs error: \(error.localizedDescription)")
+            return []
+        }
+    }
+
     private func usesLocal(_ uid: String) -> Bool {
         !syncManager.isCloudSyncOn || uid.isEmpty
     }
@@ -93,8 +162,12 @@ final class SymptomCalendarViewModel: ObservableObject {
         loadingMonth = true
         defer { if token == monthToken { loadingMonth = false } }
 
-        guard let days = await fetchMonthDays(uid: uid), token == monthToken else { return }
+        async let logs = fetchMonthLogs(uid: uid)
+        guard let days = await fetchMonthDays(uid: uid) else { return }
+        let monthLogs = await logs
+        guard token == monthToken else { return }
         daysWithSymptoms = days
+        self.monthLogs = monthLogs
 
         if selected == nil {
             if cal.isDate(Date(), equalTo: monthStart, toGranularity: .month) {
@@ -128,6 +201,7 @@ final class SymptomCalendarViewModel: ObservableObject {
         monthOffset += delta
         selected = nil
         selectedEntries = []
+        trendSymptom = nil
         await loadMonth(for: uid)
     }
 
@@ -151,7 +225,7 @@ final class SymptomCalendarViewModel: ObservableObject {
                 .sorted { $0.createdAt > $1.createdAt }
         } else {
             do {
-                let logs = try await repo.fetchRange(uid: uid, from: start, to: end)
+                let logs = try await repo.fetchRange(uid: uid, from: start, to: end, forDisplay: true)
                 guard token == dayToken else { return }
                 selectedEntries = logs.sorted { $0.createdAt > $1.createdAt }
             } catch {
@@ -191,6 +265,7 @@ final class SymptomCalendarViewModel: ObservableObject {
         if let days = await fetchMonthDays(uid: uid) {
             daysWithSymptoms = days
         }
+        monthLogs = await fetchMonthLogs(uid: uid)
         if let selected {
             await select(day: selected, uid: uid)
         }
