@@ -40,9 +40,6 @@ fileprivate enum MoodCalendarTheme {
         dark:  Color(red: 0.96, green: 0.96, blue: 0.94)
     )
 
-    /// Text on top of pastel colours (always dark)
-    static let onPastel = Color(red: 0.10, green: 0.10, blue: 0.12)
-
     static let danger = Color(red: 0.95, green: 0.36, blue: 0.36)
     static let coralSoft = Color(red: 1.00, green: 0.68, blue: 0.64)
 
@@ -112,11 +109,6 @@ struct MoodCalendarView: View {
                     monthHeader
                         .padding(.bottom, 14)
 
-                    if !monthSummary.isEmpty {
-                        summaryRow
-                            .padding(.bottom, 18)
-                    }
-
                     weekdayRow
                         .padding(.bottom, 6)
 
@@ -127,6 +119,14 @@ struct MoodCalendarView: View {
                     }
 
                     calendarGrid
+
+                    if !vm.trendPoints.isEmpty {
+                        trendCard
+                            .padding(.top, 18)
+
+                        distributionCard
+                            .padding(.top, 14)
+                    }
 
                     Rectangle()
                         .fill(MoodCalendarTheme.divider)
@@ -249,52 +249,6 @@ struct MoodCalendarView: View {
 
 
     // =============================================================
-    // MARK: - Month Summary
-    // =============================================================
-
-    /// Latest mood of each day in the visible month, counted per mood.
-    private var monthSummary: [(mood: Mood, count: Int)] {
-
-        var counts: [Mood: Int] = [:]
-
-        for day in vm.daysGrid.compactMap({ $0 }) {
-            if let mood = vm.latestMood(for: day) {
-                counts[mood, default: 0] += 1
-            }
-        }
-
-        return Mood.allCases.compactMap { mood in
-            guard let count = counts[mood], count > 0 else { return nil }
-            return (mood, count)
-        }
-    }
-
-    private var summaryRow: some View {
-
-        HStack(spacing: 8) {
-
-            ForEach(monthSummary, id: \.mood) { item in
-
-                HStack(spacing: 5) {
-                    Text(item.mood.rawValue)
-                    Text("\(item.count)")
-                        .fontWeight(.semibold)
-                }
-                .font(.system(.footnote, design: .rounded))
-                .foregroundStyle(MoodCalendarTheme.onPastel)
-                .padding(.horizontal, 11)
-                .padding(.vertical, 6)
-                .background(
-                    Capsule().fill(MoodCalendarTheme.pastel(for: item.mood))
-                )
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(item.mood.label): \(item.count) days")
-            }
-        }
-    }
-
-
-    // =============================================================
     // MARK: - Weekdays + Grid
     // =============================================================
 
@@ -327,6 +281,61 @@ struct MoodCalendarView: View {
                 }
             }
         }
+    }
+
+
+    // =============================================================
+    // MARK: - Mood Trend
+    // =============================================================
+
+    private var trendCard: some View {
+
+        chartCard(title: "Mood Trend") {
+
+            MoodTrendChart(
+                points: vm.trendPoints,
+                range: vm.monthRange,
+                color: MoodCalendarTheme.dot(for:)
+            ) { day in
+                vm.selected = day
+            }
+
+            Text(vm.trendSummary ?? "Log your mood on another day to see how it changes.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var distributionCard: some View {
+
+        chartCard(title: "Mood Distribution") {
+            MoodDistributionChart(
+                shares: vm.moodDistribution,
+                color: MoodCalendarTheme.dot(for:)
+            )
+        }
+    }
+
+    private func chartCard<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
+
+        VStack(alignment: .leading, spacing: 12) {
+
+            Text(title)
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(MoodCalendarTheme.ink)
+
+            content()
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(MoodCalendarTheme.card)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(MoodCalendarTheme.cardBorder, lineWidth: 1)
+        )
     }
 
 

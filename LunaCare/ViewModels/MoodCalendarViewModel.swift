@@ -125,6 +125,42 @@ final class MoodCalendarViewModel: ObservableObject {
         return logsByDay[cal.startOfDay(for: day)]?.first?.mood
     }
 
+    /// One point per logged day in the visible month, using that day's latest mood (same as the calendar dots).
+    var trendPoints: [MoodTrendPoint] {
+        logsByDay
+            .compactMap { day, logs in logs.first.map { MoodTrendPoint(day: day, mood: $0.mood) } }
+            .sorted { $0.day < $1.day }
+    }
+
+    /// Share of logged days per mood in the visible month, in Mood.allCases order.
+    var moodDistribution: [MoodShare] {
+        let points = trendPoints
+        guard !points.isEmpty else { return [] }
+        let counts = Dictionary(grouping: points, by: \.mood).mapValues(\.count)
+        return Mood.allCases.compactMap { mood in
+            guard let count = counts[mood] else { return nil }
+            return MoodShare(mood: mood, count: count, fraction: Double(count) / Double(points.count))
+        }
+    }
+
+    /// One-line reading of the month's average mood level (1–5), shown under the chart.
+    var trendSummary: String? {
+        let levels = trendPoints.map { Double($0.mood.level) }
+        guard levels.count >= 2 else { return nil }
+        let average = levels.reduce(0, +) / Double(levels.count)
+        switch average {
+        case 3.5...:  return "Your mood has been mostly positive this month."
+        case 2.5..<3.5: return "Your mood has been fairly steady this month."
+        default:      return "This month has felt harder. Consider reaching out to someone you trust or your care team."
+        }
+    }
+
+    /// First to last day of the visible month, so the chart's x-axis always spans the whole month.
+    var monthRange: ClosedRange<Date> {
+        let days = cal.range(of: .day, in: .month, for: monthStart)!.count
+        return monthStart...cal.date(byAdding: .day, value: days - 1, to: monthStart)!
+    }
+
     func logsForSelected() -> [CalendarDayLog] {
         guard let s = selected else { return [] }
         return logsByDay[cal.startOfDay(for: s)] ?? []
