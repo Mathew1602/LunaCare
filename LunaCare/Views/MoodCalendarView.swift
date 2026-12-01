@@ -382,6 +382,13 @@ struct MoodCalendarView: View {
                     ForEach(logs, id: \.id) { log in
                         moodLogCard(log)
                     }
+
+                    if logs.contains(where: { !$0.isEditable }) {
+                        Label("Entries lock 24 hours after logging so your history stays accurate.", systemImage: "lock")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 4)
+                    }
                 }
             }
         }
@@ -459,31 +466,16 @@ struct MoodCalendarView: View {
             Spacer(minLength: 0)
 
 
-            // Edit / Delete menu
-            Menu {
-
-                Button {
-                    vm.beginEdit(log: log)
-                } label: {
-                    Label("Edit", systemImage: "pencil")
-                }
-
-                Button(role: .destructive) {
-                    vm.requestDelete(log: log)
-                } label: {
-                    Label("Delete", systemImage: "trash")
-                }
-                .disabled(vm.isDeleting)
-
-            } label: {
-
-                Image(systemName: "ellipsis")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
+            // Edit / Delete menu, only while the entry is still editable
+            if log.isEditable {
+                editMenu(for: log)
+            } else {
+                Image(systemName: "lock")
+                    .font(.footnote)
+                    .foregroundStyle(.tertiary)
                     .frame(width: 34, height: 34)
-                    .contentShape(Rectangle())
+                    .accessibilityLabel("Locked")
             }
-            .accessibilityLabel("More options")
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -495,6 +487,34 @@ struct MoodCalendarView: View {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .strokeBorder(MoodCalendarTheme.cardBorder, lineWidth: 1)
         )
+    }
+
+    private func editMenu(for log: CalendarDayLog) -> some View {
+
+        Menu {
+
+            Button {
+                vm.beginEdit(log: log)
+            } label: {
+                Label("Edit", systemImage: "pencil")
+            }
+
+            Button(role: .destructive) {
+                vm.requestDelete(log: log)
+            } label: {
+                Label("Delete", systemImage: "trash")
+            }
+            .disabled(vm.isDeleting)
+
+        } label: {
+
+            Image(systemName: "ellipsis")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 34, height: 34)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("More options")
     }
 
 
