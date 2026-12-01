@@ -175,6 +175,12 @@ struct CalendarDayLog: Codable, Identifiable, Hashable {
     let mood: Mood
     let note: String?
     let createdAt: Date
+
+    /// Moods can be fixed shortly after logging, then lock so past entries stay a true record
+    /// for the risk model and doctors.
+    static let editWindow: TimeInterval = 24 * 60 * 60
+
+    var isEditable: Bool { Date().timeIntervalSince(createdAt) < Self.editWindow }
 }
 
 struct Measurement: Codable, Identifiable {

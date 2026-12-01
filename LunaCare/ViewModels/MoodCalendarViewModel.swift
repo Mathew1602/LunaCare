@@ -168,6 +168,7 @@ final class MoodCalendarViewModel: ObservableObject {
 
     // MARK: - Editing
     func beginEdit(log: CalendarDayLog) {
+        guard log.isEditable else { return }
         editingLog = log
         editingMood = log.mood
         editingNote = log.note ?? ""
@@ -175,6 +176,12 @@ final class MoodCalendarViewModel: ObservableObject {
 
     func saveEdit(uid: String) async {
         guard let log = editingLog else { return }
+        // The sheet may have stayed open past the edit window.
+        guard log.isEditable else {
+            editingLog = nil
+            errorText = Self.lockedMessage
+            return
+        }
         isSavingEdit = true
         defer { isSavingEdit = false }
         errorText = nil
@@ -209,13 +216,21 @@ final class MoodCalendarViewModel: ObservableObject {
 
     // MARK: - Delete
 
+    static let lockedMessage = "Mood entries can only be changed within 24 hours of logging."
+
     func requestDelete(log: CalendarDayLog) {
+        guard log.isEditable else { return }
         logToDelete = log
         showingDeleteConfirmation = true
     }
 
     func deleteLog(uid: String) async {
         guard let log = logToDelete else { return }
+        guard log.isEditable else {
+            logToDelete = nil
+            errorText = Self.lockedMessage
+            return
+        }
         isDeleting = true
         errorText = nil
         defer {
