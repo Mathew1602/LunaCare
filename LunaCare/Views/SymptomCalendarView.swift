@@ -88,6 +88,11 @@ struct SymptomCalendarView: View {
 
                     calendarCard
 
+                    if !vm.symptomFrequency.isEmpty {
+                        trendCard
+                        frequencyCard
+                    }
+
                     selectedDaySection
                 }
                 .padding(.horizontal, 20)
@@ -209,6 +214,87 @@ struct SymptomCalendarView: View {
             .padding(.top, 2)
         }
         .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .fill(CalendarTheme.card)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .strokeBorder(CalendarTheme.cardBorder, lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(0.03), radius: 10, y: 4)
+    }
+
+
+    // =========================================================
+    // MARK: - Trends
+    // =========================================================
+
+    private var trendCard: some View {
+
+        chartCard(title: "Symptom Trend") {
+
+            // Symptom picker
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(vm.symptomFrequency) { item in
+                        let isSelected = item.name == vm.selectedTrendSymptom
+                        Button {
+                            vm.trendSymptom = item.name
+                        } label: {
+                            Text(item.name)
+                                .font(.system(.footnote, design: .rounded).weight(.medium))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Capsule().fill(isSelected ? CalendarTheme.lime : CalendarTheme.field))
+                                .foregroundStyle(isSelected ? CalendarTheme.onPastel : CalendarTheme.ink)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            SymptomTrendChart(
+                points: vm.trendPoints,
+                range: vm.monthRange,
+                color: CalendarTheme.severityTint
+            ) { day in
+                Task { await vm.select(day: day, uid: auth.uid) }
+            }
+
+            Text(vm.trendSummary ?? "Log this symptom on another day to see how it changes.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var frequencyCard: some View {
+
+        chartCard(title: "Most Logged Symptoms") {
+
+            SymptomFrequencyChart(
+                items: vm.symptomFrequency,
+                color: CalendarTheme.severityTint
+            )
+
+            Text("Bar colour shows typical severity: mint is low, peach is medium, coral is high.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func chartCard<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
+
+        VStack(alignment: .leading, spacing: 12) {
+
+            Text(title)
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(CalendarTheme.ink)
+
+            content()
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 28, style: .continuous)
                 .fill(CalendarTheme.card)
