@@ -283,10 +283,13 @@ final class SymptomCalendarRepository {
 
     // MARK: - Fetch Range
 
+    /// `forDisplay: true` is for display-only screens (the calendar and its charts), which show seed
+    /// data in debug builds like the calendar dots. Everything else keeps the strict default.
     func fetchRange(
         uid: String,
         from: Date,
-        to: Date
+        to: Date,
+        forDisplay: Bool = false
     ) async throws -> [SymptomLogSummary] {
 
         let ref =
@@ -323,10 +326,11 @@ final class SymptomCalendarRepository {
             let data =
                 doc.data()
 
-            guard !DemoDataFilter.isSeedDocument(
-                id: doc.documentID,
-                source: data["source"] as? String
-            ) else {
+            let source = data["source"] as? String
+            let hidden = forDisplay
+                ? DemoDataFilter.hideFromDisplay(id: doc.documentID, source: source)
+                : DemoDataFilter.isSeedDocument(id: doc.documentID, source: source)
+            guard !hidden else {
                 continue
             }
 
