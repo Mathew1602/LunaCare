@@ -224,20 +224,6 @@ struct MoodTrackingView: View {
         } message: {
             Text("Your mood journal has been saved successfully.")
         }
-
-
-        // =========================================================
-        // Keyboard toolbar
-        // =========================================================
-
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") {
-                    noteFocused = false
-                }
-            }
-        }
     }
 
 
@@ -387,7 +373,7 @@ struct MoodTrackingView: View {
 
             NoteBox(
                 note: $vm.note,
-                focused: _noteFocused
+                focused: $noteFocused
             )
         }
         .moodCard()
@@ -591,7 +577,8 @@ struct NoteBox: View {
 
     @Binding var note: String
 
-    @FocusState var focused: Bool
+    /// Bound to the parent's focus state, so the parent can dismiss the keyboard (e.g. on Save).
+    var focused: FocusState<Bool>.Binding
 
     var borderColor: Color = .gray.opacity(0.15)
 
@@ -611,11 +598,11 @@ struct NoteBox: View {
                 .overlay(
                     RoundedRectangle(cornerRadius: 20, style: .continuous)
                         .strokeBorder(
-                            focused ? MoodTheme.limeDeep : borderColor,
-                            lineWidth: focused ? 2 : 1
+                            focused.wrappedValue ? MoodTheme.limeDeep : borderColor,
+                            lineWidth: focused.wrappedValue ? 2 : 1
                         )
                 )
-                .focused($focused)
+                .focused(focused)
 
 
             if note.isEmpty {
@@ -628,7 +615,7 @@ struct NoteBox: View {
                     .allowsHitTesting(false)
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: focused)
+        .animation(.easeInOut(duration: 0.2), value: focused.wrappedValue)
     }
 }
 
