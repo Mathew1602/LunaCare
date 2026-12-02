@@ -18,12 +18,12 @@ struct RiskRing: View {
             Circle()
                 .stroke(Color.white.opacity(0.15), lineWidth: lineWidth)
             Circle()
-                .trim(from: 0, to: min(max(score ?? 0, 0), 1))
+                .trim(from: 0, to: tier == nil ? 0 : 1)
                 .stroke(tier?.color ?? .gray, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .animation(.easeOut(duration: 0.4), value: score)
-            if let score {
-                Text("\(PPDRiskTier.percent(score))%")
+                .animation(.easeOut(duration: 0.4), value: tier)
+            if let tier {
+                Text(tier.shortTitle)
                     .font(.system(.body, design: .rounded).weight(.bold))
                     .minimumScaleFactor(0.6)
             } else {

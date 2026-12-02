@@ -51,7 +51,7 @@ struct RecommendationsView: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 recommendationSectionTitle(
                                     "Screening support",
-                                    subtitle: "The raw model score is supplemental, not a diagnosis or verified confidence."
+                                    subtitle: "The PPD risk level is supplemental, not a diagnosis."
                                 )
                                 ForEach(screeningRecommendations) { item in
                                     RecommendationCard(item: item)

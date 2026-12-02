@@ -713,7 +713,7 @@ private struct InsightRiskScoreCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("PPD model score", systemImage: "brain.head.profile")
+                Label("PPD risk level", systemImage: "brain.head.profile")
                     .font(.subheadline.bold())
                     .foregroundColor(.primary)
                 Spacer()
@@ -723,19 +723,15 @@ private struct InsightRiskScoreCard: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
                     .background(tier.color, in: Capsule())
-                Text("\(PPDRiskTier.percent(score))%")
-                    .font(.system(.title3, design: .rounded, weight: .bold))
-                    .foregroundColor(tier.color)
             }
 
-            ProgressView(value: score, total: 1)
-                .tint(tier.color)
+            PPDTierLegend(current: tier)
 
             Text("\(tier.summary) Open to view details.")
                 .font(.caption)
                 .foregroundColor(.secondary)
 
-            Text("Raw model output—not verified confidence or a diagnosis.")
+            Text("A screening signal, not a diagnosis.")
                 .font(.caption2)
                 .foregroundColor(.secondary)
         }

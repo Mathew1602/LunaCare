@@ -79,7 +79,7 @@ struct HealthAlertsView: View {
             Text("No active alerts")
                 .font(.system(size: 17, weight: .semibold))
 
-            Text("No data-based red flags or high model-score alerts are active. Trend checks need at least five days of data in each of two consecutive 7-day periods.")
+            Text("No data-based red flags or high-risk alerts are active. Trend checks need at least five days of data in each of two consecutive 7-day periods.")
                 .font(.system(size: 13))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
@@ -160,7 +160,7 @@ private struct PPDModelAlertCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("PPD model score", systemImage: "brain.head.profile")
+                Label("PPD risk level", systemImage: "brain.head.profile")
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundColor(tier == .low ? .primary : tier.color)
                 Spacer()
@@ -171,22 +171,15 @@ private struct PPDModelAlertCard: View {
                     .padding(.vertical, 5)
                     .background(tier.color)
                     .clipShape(Capsule())
-                Text("\(PPDRiskTier.percent(score))%")
-                    .font(.system(.title3, design: .rounded, weight: .bold))
             }
 
-            ProgressView(value: score, total: 1)
-                .tint(tier.color)
+            PPDTierLegend(current: tier)
 
             Text(tier.summary)
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundColor(tier == .low ? .secondary : tier.color)
 
-            Text(PPDRiskTier.rangeDescription)
-                .font(.system(size: 13))
-                .foregroundColor(.secondary)
-
-            Text("Raw model output: \(String(format: "%.3f", score)) on a 0–1 scale. This is not verified confidence, a calibrated probability, or a diagnosis.")
+            Text("A screening signal based on your recent data, not a diagnosis.")
                 .font(.system(size: 14))
                 .foregroundColor(.primary)
         }

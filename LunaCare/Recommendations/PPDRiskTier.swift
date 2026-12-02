@@ -58,7 +58,30 @@ enum PPDRiskTier: String, CaseIterable {
         }
     }
 
-    static var rangeDescription: String {
-        "Low < \(mediumPercent)% · Medium \(mediumPercent)–\(highPercent - 1)% · High ≥ \(highPercent)%"
+    var shortTitle: String {
+        switch self {
+        case .low: return "Low"
+        case .medium: return "Medium"
+        case .high: return "High"
+        }
+    }
+}
+
+struct PPDTierLegend: View {
+    let current: PPDRiskTier
+    var compact = false
+
+    var body: some View {
+        HStack(spacing: compact ? 4 : 8) {
+            ForEach(PPDRiskTier.allCases, id: \.self) { tier in
+                let isCurrent = tier == current
+                Text(tier.shortTitle)
+                    .font(compact ? .system(size: 10, weight: .semibold) : .caption.weight(.semibold))
+                    .foregroundStyle(isCurrent ? Color.white : Color.secondary)
+                    .padding(.horizontal, compact ? 6 : 10)
+                    .padding(.vertical, compact ? 2 : 4)
+                    .background(isCurrent ? tier.color : tier.color.opacity(0.15), in: Capsule())
+            }
+        }
     }
 }
