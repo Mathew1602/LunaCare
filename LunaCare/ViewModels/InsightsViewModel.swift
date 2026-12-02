@@ -197,7 +197,7 @@ final class InsightsViewModel: ObservableObject {
             .prefix(highPPDRiskScore == nil ? 2 : 1)
             .map(\.metric)
         if highPPDRiskScore != nil {
-            names.append("PPD model score")
+            names.append("PPD risk level")
         }
         return names
     }

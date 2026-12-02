@@ -26,7 +26,7 @@ struct PPDRiskDetailView: View {
                     TipSourcesList(sources: tier.sources)
                 }
 
-                Text("The PPD model score is a screening signal based on your recent data — not a diagnosis. Only a healthcare provider can diagnose postpartum depression. Contact your provider with any concerns.")
+                Text("The PPD risk level is a screening signal based on your recent data — not a diagnosis. Only a healthcare provider can diagnose postpartum depression. Contact your provider with any concerns.")
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -41,7 +41,7 @@ struct PPDRiskDetailView: View {
     private var scoreHeader: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("PPD model score", systemImage: "brain.head.profile")
+                Label("PPD risk level", systemImage: "brain.head.profile")
                     .font(.headline)
                 Spacer()
                 Text(tier.title)
@@ -50,21 +50,13 @@ struct PPDRiskDetailView: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
                     .background(tier.color, in: Capsule())
-                Text("\(PPDRiskTier.percent(score))%")
-                    .font(.system(.title2, design: .rounded, weight: .bold))
-                    .foregroundColor(tier.color)
             }
 
-            ProgressView(value: score, total: 1)
-                .tint(tier.color)
+            PPDTierLegend(current: tier)
 
             Text(tier.summary)
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
-
-            Text(PPDRiskTier.rangeDescription)
-                .font(.caption2.monospacedDigit())
-                .foregroundColor(.secondary)
         }
         .padding(16)
         .background(
