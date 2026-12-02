@@ -440,7 +440,7 @@ struct HomeContentView: View {
 
                 mlTestTitle = "Your Wellbeing Check"
                 mlTestMessage = """
-                Risk level: \(tier.title) (\(PPDRiskTier.percent(score))%)
+                Risk level: \(tier.title)
 
                 \(advice)
 

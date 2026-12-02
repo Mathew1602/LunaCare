@@ -54,7 +54,9 @@ struct RiskDetailView: View {
                 .disabled(isRefreshing)
 
                 VStack(spacing: 4) {
-                    Text(PPDRiskTier.rangeDescription)
+                    if let tier {
+                        PPDTierLegend(current: tier, compact: true)
+                    }
                     Text("Based on your last 30 days. Not a diagnosis.")
                 }
                 .font(.system(size: 10))
