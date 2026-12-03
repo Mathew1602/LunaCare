@@ -31,6 +31,8 @@ struct CaregiverSettingsView: View {
                     }
                 }
 
+                LegalLinksSection()
+
                 Section {
                     if !auth.displayName.isEmpty {
                         Text("Signed in as \(auth.displayName)")
