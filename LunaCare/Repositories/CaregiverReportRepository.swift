@@ -35,6 +35,8 @@ final class CaregiverReportRepository {
             "fcmTokens": [String](),
             "notifications": ["dailyReport": true, "riskAlerts": true],
             "userIds": [String](),
+            "termsVersion": LegalDocument.currentVersion,
+            "termsAcceptedAt": FieldValue.serverTimestamp(),
             "createdAt": FieldValue.serverTimestamp(),
             "updatedAt": FieldValue.serverTimestamp()
         ])

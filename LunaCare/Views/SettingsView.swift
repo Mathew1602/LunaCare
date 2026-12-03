@@ -73,6 +73,8 @@ struct SettingsView: View {
                     }
                 }
 
+                LegalLinksSection()
+
                 Section {
                     if !auth.displayName.isEmpty {
                         Text(isGuest
