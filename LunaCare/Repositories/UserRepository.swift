@@ -23,6 +23,9 @@ final class UserRepository {
             "displayName": "\(firstName) \(lastName)",
             "cloudSync": false,
             "ppdLabel": ["status": "unverified", "verifiedAt": NSNull(), "verifiedBy": NSNull()],
+            // Sign-up requires agreeing to the Terms of Use and Privacy Policy; record which version.
+            "termsVersion": LegalDocument.currentVersion,
+            "termsAcceptedAt": now,
             "createdAt": now,
             "updatedAt": now
         ]

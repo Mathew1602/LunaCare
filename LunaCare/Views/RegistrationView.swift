@@ -21,6 +21,8 @@ struct RegistrationView: View {
 
     @State private var localError = ""
     @State private var isLoading  = false
+    @State private var agreedToTerms = false
+    @State private var shownDocument: LegalDocument?
 
     /// When `true` the view was pushed from Settings (inside an existing HomeView),
     /// so a successful sign-up pops back instead of relying on ContentView's root swap.
@@ -74,6 +76,9 @@ struct RegistrationView: View {
             .padding(.horizontal, 40)
             .padding(.top, 40)
 
+            termsAgreement
+                .padding(.horizontal, 40)
+
             if !localError.isEmpty || !auth.errorMessage.isEmpty {
                 Text(localError.isEmpty ? auth.errorMessage : localError)
                     .font(.footnote)
@@ -121,11 +126,49 @@ struct RegistrationView: View {
                 .cornerRadius(10)
                 .padding(.horizontal, 40)
             }
-            .disabled(isLoading)
+            .disabled(isLoading || !agreedToTerms)
+            .opacity(agreedToTerms ? 1 : 0.5)
 
             Spacer()
         }
         .onAppear { auth.errorMessage = "" }
+        .sheet(item: $shownDocument) { document in
+            NavigationStack {
+                LegalDocumentView(document: document)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { shownDocument = nil }
+                        }
+                    }
+            }
+        }
+    }
+
+    /// Required before an account can be created. Unticked by default.
+    private var termsAgreement: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Button {
+                agreedToTerms.toggle()
+            } label: {
+                Image(systemName: agreedToTerms ? "checkmark.square.fill" : "square")
+                    .font(.title3)
+                    .foregroundColor(Color(.systemIndigo))
+            }
+            .accessibilityLabel("Agree to the Terms of Use and Privacy Policy")
+            .accessibilityValue(agreedToTerms ? "Checked" : "Not checked")
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("I agree to the Terms of Use and Privacy Policy. LunaCare is not a medical diagnosis.")
+                    .font(.footnote)
+                HStack(spacing: 16) {
+                    Button(LegalDocument.terms.title) { shownDocument = .terms }
+                    Button(LegalDocument.privacy.title) { shownDocument = .privacy }
+                }
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(Color(.systemIndigo))
+            }
+            Spacer(minLength: 0)
+        }
     }
 }
 
