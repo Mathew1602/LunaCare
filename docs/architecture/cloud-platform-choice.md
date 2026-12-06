@@ -1,6 +1,6 @@
 # Why LunaCare Uses Firebase and Cloud Run Instead of AWS
 
-As of Dec 6, 2026 · Online version: [Why LunaCare Uses Firebase and Cloud Run Instead of AWS](https://claude.ai/artifact/L5hafZTXHqHrnextJFWFFu)
+As of Dec 6, 2026
 
 ## Summary
 

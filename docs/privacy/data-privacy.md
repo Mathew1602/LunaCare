@@ -1,6 +1,6 @@
 # How LunaCare Handles Data Privacy
 
-As of Dec 3, 2026 · Online version: [How LunaCare Handles Data Privacy](https://claude.ai/artifact/5enJDqk8P5JnFkGWk2Ugis)
+As of Dec 3, 2026
 
 ## Summary
 
