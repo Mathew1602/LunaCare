@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import LocalAuthentication
 
 @MainActor
 final class HealthSummaryViewModel: ObservableObject {
@@ -10,6 +11,7 @@ final class HealthSummaryViewModel: ObservableObject {
     @Published var includeName = false
     @Published private(set) var snapshot: HealthSummarySnapshot?
     @Published private(set) var isLoading = false
+    @Published private(set) var isAuthenticatingExport = false
     @Published var errorText: String?
     @Published private(set) var sourceWarning: String?
     @Published private(set) var exportedURL: URL?
@@ -114,8 +116,37 @@ final class HealthSummaryViewModel: ObservableObject {
         )
     }
 
-    func export() {
+    func authenticateAndExport() async {
         guard let snapshot, canExport else { return }
+        guard !isAuthenticatingExport else { return }
+        isAuthenticatingExport = true
+        defer { isAuthenticatingExport = false }
+
+        let context = LAContext()
+        var evaluationError: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &evaluationError) else {
+            errorText = "Set up Face ID, Touch ID, or a device passcode before exporting this confidential report."
+            return
+        }
+
+        do {
+            let authenticated = try await context.evaluatePolicy(
+                .deviceOwnerAuthentication,
+                localizedReason: "Verify it's you before exporting your confidential health summary."
+            )
+            guard authenticated else { return }
+            exportAfterAuthentication(snapshot: snapshot)
+        } catch let error as LAError {
+            guard error.code != .userCancel, error.code != .systemCancel, error.code != .appCancel else {
+                return
+            }
+            errorText = "Identity verification failed. The health summary was not exported. Please try again."
+        } catch {
+            errorText = "Identity verification failed. The health summary was not exported. Please try again."
+        }
+    }
+
+    private func exportAfterAuthentication(snapshot: HealthSummarySnapshot) {
         do {
             let directory = try DataExporter.makeExportDirectory()
             exportedURL = try HealthSummaryPDFExporter.write(

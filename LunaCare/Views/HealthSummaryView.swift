@@ -4,6 +4,8 @@ import UIKit
 struct HealthSummaryView: View {
     @EnvironmentObject private var auth: AuthViewModel
     @StateObject private var viewModel = HealthSummaryViewModel()
+    @State private var showExportConfirmation = false
+    @State private var acknowledgedConfidentiality = false
 
     var body: some View {
         List {
@@ -37,7 +39,7 @@ struct HealthSummaryView: View {
 
             Section {
                 Label {
-                    Text("Your preview stays in LunaCare. Nothing is sent until you choose Export & Share and select a destination.")
+                    Text("Your preview stays in LunaCare. Exporting creates a confidential PDF that can be saved or forwarded after you choose a destination.")
                         .font(.footnote)
                 } icon: {
                     Image(systemName: "lock.shield")
@@ -150,7 +152,10 @@ struct HealthSummaryView: View {
                 }
 
                 Section {
-                    Button(action: viewModel.export) {
+                    Button {
+                        acknowledgedConfidentiality = false
+                        showExportConfirmation = true
+                    } label: {
                         HStack {
                             Spacer()
                             Label("Export & Share PDF", systemImage: "square.and.arrow.up")
@@ -158,7 +163,7 @@ struct HealthSummaryView: View {
                             Spacer()
                         }
                     }
-                    .disabled(!viewModel.canExport)
+                    .disabled(!viewModel.canExport || viewModel.isAuthenticatingExport)
                 }
             }
         }
@@ -175,6 +180,58 @@ struct HealthSummaryView: View {
                 SummaryShareSheet(items: [url])
                     .presentationDetents([.medium, .large])
             }
+        }
+        .sheet(isPresented: $showExportConfirmation) {
+            NavigationStack {
+                Form {
+                    Section {
+                        Label("This PDF contains confidential health information.", systemImage: "hand.raised.fill")
+                            .font(.headline)
+                            .foregroundStyle(.orange)
+                        Text("After export, the file leaves LunaCare's private preview. Anyone you share it with may save, copy, or forward it.")
+                            .font(.subheadline)
+                        Text("Before the PDF is created, verify with Face ID, Touch ID, or your device passcode.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Section("Before you continue") {
+                        Label("Only share with the intended healthcare professional or care team, or a trusted immediate family member.", systemImage: "person.2")
+                        Label("Check the selected sections and recipient before sending. LunaCare cannot control the PDF after it is shared.", systemImage: "checkmark.shield")
+                        Toggle("I understand this PDF contains confidential health information.", isOn: $acknowledgedConfidentiality)
+                    }
+
+                    Section {
+                        if viewModel.isAuthenticatingExport {
+                            HStack {
+                                ProgressView()
+                                Text("Verifying it's you…")
+                                    .foregroundStyle(.secondary)
+                            }
+                        } else {
+                            Button {
+                                showExportConfirmation = false
+                                Task { await viewModel.authenticateAndExport() }
+                            } label: {
+                                Label("Verify and continue", systemImage: "faceid")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .disabled(!acknowledgedConfidentiality || !viewModel.canExport)
+                        }
+                    }
+                }
+                .navigationTitle("Confidential Report")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") {
+                            showExportConfirmation = false
+                        }
+                        .disabled(viewModel.isAuthenticatingExport)
+                    }
+                }
+            }
+            .presentationDetents([.medium, .large])
         }
         .alert("Couldn't prepare summary", isPresented: Binding(
             get: { viewModel.errorText != nil },
