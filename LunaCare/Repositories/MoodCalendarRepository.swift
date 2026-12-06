@@ -48,7 +48,7 @@ final class MoodCalendarRepository {
         return grouped
     }
 
-    func fetchRange(uid: String, from: Date, to: Date) async throws -> [CalendarDayLog] {
+    func fetchRange(uid: String, from: Date, to: Date, forDisplay: Bool = false) async throws -> [CalendarDayLog] {
         let ref = Firestore.firestore()
             .collection("users").document(uid)
             .collection("mood_logs")
@@ -60,8 +60,12 @@ final class MoodCalendarRepository {
 
         return snapshot.documents.compactMap { doc in
             let data = doc.data()
+            let source = data["source"] as? String
+            let hidden = forDisplay
+                ? DemoDataFilter.hideFromDisplay(id: doc.documentID, source: source)
+                : DemoDataFilter.isSeedDocument(id: doc.documentID, source: source)
             guard
-                !DemoDataFilter.isSeedDocument(id: doc.documentID, source: data["source"] as? String),
+                !hidden,
                 let score = data["mood"] as? Int,
                 let ts = data["createdAt"] as? Timestamp
             else { return nil }

@@ -112,7 +112,8 @@ final class WatchSyncService {
                     let logs = try await self.calendarRepo.fetchRange(
                         uid: uid,
                         from: request.from,
-                        to: request.to
+                        to: request.to,
+                        forDisplay: true
                     )
 
                     let sorted = logs.sorted { $0.createdAt > $1.createdAt }
@@ -147,7 +148,8 @@ final class WatchSyncService {
                     let logs = try await self.symptomRepo.fetchRange(
                         uid: uid,
                         from: request.from,
-                        to: request.to
+                        to: request.to,
+                        forDisplay: true
                     )
 
                     WatchConnectivityManager.shared.send(logs, type: .getSymptomResponse)
