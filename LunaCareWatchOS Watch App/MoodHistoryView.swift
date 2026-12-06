@@ -45,7 +45,8 @@ struct MoodHistoryView: View {
             wc.activate()
             isLoading = true
             let now = Date()
-            let from = Calendar.current.date(byAdding: .day, value: -7, to: now) ?? now
+            let cal = Calendar.current
+            let from = cal.startOfDay(for: cal.date(byAdding: .day, value: -6, to: now) ?? now)
             wc.send(GetRequest(from: from, to: now), type: .getMoodRequest)
         }
         .onReceive(wc.$lastReceived.compactMap { $0 }) { msg in
