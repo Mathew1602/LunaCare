@@ -42,6 +42,30 @@
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       shouldUseLaunchSchemeArgsEnv = "YES"
       shouldAutocreateTestPlan = "YES">
+      <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "B22D4FC330C90FFB00DA8259"
+               BuildableName = "LunaCareUITests.xctest"
+               BlueprintName = "LunaCareUITests"
+               ReferencedContainer = "container:LunaCare.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "B22D4FD030C9106600DA8259"
+               BuildableName = "LunaCareTests.xctest"
+               BlueprintName = "LunaCareTests"
+               ReferencedContainer = "container:LunaCare.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+      </Testables>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"
