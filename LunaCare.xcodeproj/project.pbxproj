@@ -32,6 +32,20 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		B22D4FC830C90FFB00DA8259 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E7E7BA5E2E731299007FBFD7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E7E7BA652E731299007FBFD7;
+			remoteInfo = LunaCare;
+		};
+		B22D4FD530C9106600DA8259 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E7E7BA5E2E731299007FBFD7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E7E7BA652E731299007FBFD7;
+			remoteInfo = LunaCare;
+		};
 		E71C14D82EAA959D0021E34C /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = E7E7BA5E2E731299007FBFD7 /* Project object */;
@@ -56,6 +70,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B22D4FC430C90FFB00DA8259 /* LunaCareUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LunaCareUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B22D4FD130C9106600DA8259 /* LunaCareTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LunaCareTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E71C14D02EAA959B0021E34C /* LunaCareWatchOS Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "LunaCareWatchOS Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E7E7BA662E731299007FBFD7 /* LunaCare.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LunaCare.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -77,6 +93,16 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		B22D4FC530C90FFB00DA8259 /* LunaCareUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LunaCareUITests;
+			sourceTree = "<group>";
+		};
+		B22D4FD230C9106600DA8259 /* LunaCareTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LunaCareTests;
+			sourceTree = "<group>";
+		};
 		E71C14D12EAA959B0021E34C /* LunaCareWatchOS Watch App */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = "LunaCareWatchOS Watch App";
@@ -93,6 +119,20 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		B22D4FC130C90FFB00DA8259 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B22D4FCE30C9106600DA8259 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E71C14CD2EAA959B0021E34C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -136,6 +176,8 @@
 			children = (
 				E7E7BA682E731299007FBFD7 /* LunaCare */,
 				E71C14D12EAA959B0021E34C /* LunaCareWatchOS Watch App */,
+				B22D4FC530C90FFB00DA8259 /* LunaCareUITests */,
+				B22D4FD230C9106600DA8259 /* LunaCareTests */,
 				E7E7BA672E731299007FBFD7 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -145,6 +187,8 @@
 			children = (
 				E7E7BA662E731299007FBFD7 /* LunaCare.app */,
 				E71C14D02EAA959B0021E34C /* LunaCareWatchOS Watch App.app */,
+				B22D4FC430C90FFB00DA8259 /* LunaCareUITests.xctest */,
+				B22D4FD130C9106600DA8259 /* LunaCareTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -152,6 +196,52 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		B22D4FC330C90FFB00DA8259 /* LunaCareUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B22D4FCC30C90FFC00DA8259 /* Build configuration list for PBXNativeTarget "LunaCareUITests" */;
+			buildPhases = (
+				B22D4FC030C90FFB00DA8259 /* Sources */,
+				B22D4FC130C90FFB00DA8259 /* Frameworks */,
+				B22D4FC230C90FFB00DA8259 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B22D4FC930C90FFB00DA8259 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B22D4FC530C90FFB00DA8259 /* LunaCareUITests */,
+			);
+			name = LunaCareUITests;
+			packageProductDependencies = (
+			);
+			productName = LunaCareUITests;
+			productReference = B22D4FC430C90FFB00DA8259 /* LunaCareUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		B22D4FD030C9106600DA8259 /* LunaCareTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B22D4FD730C9106600DA8259 /* Build configuration list for PBXNativeTarget "LunaCareTests" */;
+			buildPhases = (
+				B22D4FCD30C9106600DA8259 /* Sources */,
+				B22D4FCE30C9106600DA8259 /* Frameworks */,
+				B22D4FCF30C9106600DA8259 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B22D4FD630C9106600DA8259 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B22D4FD230C9106600DA8259 /* LunaCareTests */,
+			);
+			name = LunaCareTests;
+			packageProductDependencies = (
+			);
+			productName = LunaCareTests;
+			productReference = B22D4FD130C9106600DA8259 /* LunaCareTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		E71C14CF2EAA959B0021E34C /* LunaCareWatchOS Watch App */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = E71C14DC2EAA959D0021E34C /* Build configuration list for PBXNativeTarget "LunaCareWatchOS Watch App" */;
@@ -226,9 +316,17 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2600;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2640;
 				TargetAttributes = {
+					B22D4FC330C90FFB00DA8259 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = E7E7BA652E731299007FBFD7;
+					};
+					B22D4FD030C9106600DA8259 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = E7E7BA652E731299007FBFD7;
+					};
 					E71C14CF2EAA959B0021E34C = {
 						CreatedOnToolsVersion = 26.0.1;
 					};
@@ -256,11 +354,27 @@
 			targets = (
 				E7E7BA652E731299007FBFD7 /* LunaCare */,
 				E71C14CF2EAA959B0021E34C /* LunaCareWatchOS Watch App */,
+				B22D4FC330C90FFB00DA8259 /* LunaCareUITests */,
+				B22D4FD030C9106600DA8259 /* LunaCareTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		B22D4FC230C90FFB00DA8259 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B22D4FCF30C9106600DA8259 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E71C14CE2EAA959B0021E34C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -278,6 +392,20 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		B22D4FC030C90FFB00DA8259 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B22D4FCD30C9106600DA8259 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E71C14CC2EAA959B0021E34C /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -295,6 +423,16 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		B22D4FC930C90FFB00DA8259 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E7E7BA652E731299007FBFD7 /* LunaCare */;
+			targetProxy = B22D4FC830C90FFB00DA8259 /* PBXContainerItemProxy */;
+		};
+		B22D4FD630C9106600DA8259 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E7E7BA652E731299007FBFD7 /* LunaCare */;
+			targetProxy = B22D4FD530C9106600DA8259 /* PBXContainerItemProxy */;
+		};
 		E71C14D92EAA959D0021E34C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = E71C14CF2EAA959B0021E34C /* LunaCareWatchOS Watch App */;
@@ -303,6 +441,92 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		B22D4FCA30C90FFB00DA8259 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = F56FBGAYRM;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.xiaoya.LunaCareUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = LunaCare;
+			};
+			name = Debug;
+		};
+		B22D4FCB30C90FFB00DA8259 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = F56FBGAYRM;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.xiaoya.LunaCareUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = LunaCare;
+			};
+			name = Release;
+		};
+		B22D4FD830C9106600DA8259 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = F56FBGAYRM;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.xiaoya.LunaCareTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LunaCare.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LunaCare";
+			};
+			name = Debug;
+		};
+		B22D4FD930C9106600DA8259 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = F56FBGAYRM;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.xiaoya.LunaCareTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LunaCare.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LunaCare";
+			};
+			name = Release;
+		};
 		E71C14DD2EAA959D0021E34C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -563,6 +787,24 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		B22D4FCC30C90FFC00DA8259 /* Build configuration list for PBXNativeTarget "LunaCareUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B22D4FCA30C90FFB00DA8259 /* Debug */,
+				B22D4FCB30C90FFB00DA8259 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B22D4FD730C9106600DA8259 /* Build configuration list for PBXNativeTarget "LunaCareTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B22D4FD830C9106600DA8259 /* Debug */,
+				B22D4FD930C9106600DA8259 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		E71C14DC2EAA959D0021E34C /* Build configuration list for PBXNativeTarget "LunaCareWatchOS Watch App" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
