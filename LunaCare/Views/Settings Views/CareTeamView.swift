@@ -71,7 +71,6 @@ struct CareTeamView: View {
     private var tabPicker: some View {
         Picker("Section", selection: $tab) {
             Text("Approved").tag(CareTeamTab.approved)
-            Text(vm.pendingDoctors.isEmpty ? "Pending" : "Pending (\(vm.pendingDoctors.count))").tag(CareTeamTab.pending)
             Text("Notes").tag(CareTeamTab.notes)
         }
         .pickerStyle(.segmented)
